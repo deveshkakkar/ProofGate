@@ -90,7 +90,7 @@ class GitHub:
         # Only the pinned real CLI can produce this report in the public command.
         # No --auth-report, custom root, identity override or unsigned fallback.
         return self.command(['attestation','verify',str(archive),'--hostname','github.com','--bundle',str(attestation),
-            '--repo',REPO,'--signer-workflow',REPO+'/'+WORKFLOW,
+            '--repo',REPO,
             '--signer-digest',adopted['producer_sha'],'--source-digest',adopted['producer_sha'],
             '--source-ref',adopted['producer_ref'],'--cert-identity',
             'https://github.com/'+REPO+'/'+WORKFLOW+'@'+adopted['producer_ref'],

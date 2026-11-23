@@ -1,5 +1,50 @@
 # Reservation authority validation
 
+## November23 consumer invocation repair
+
+[Review6017738546](https://github.com/deveshkakkar/ProofGate/pull/49#pullrequestreview-6017738546)
+identified a production invocation defect at9209fa4: gh2.105.0 makes
+`--signer-workflow` and `--cert-identity` mutually exclusive. This was a valid-path
+availability failure before cryptographic checking, not an authentication bypass.
+The old14 contract tests substituted authentication; the old nine crypto controls
+used a separate argument list. Their original reports/receipts remain unchanged
+and do not establish that the old production invocation worked.
+
+The production repair removes only the redundant `--signer-workflow`. It retains
+exact `--cert-identity` with workflow path/adopted tag, repository, signer/source
+digests, source ref, OIDC issuer, hosted-runner restriction and predicate. No
+post-verification certificate, subject, run or freshness check is changed.
+
+The revised crypto control invokes **GitHub.authenticate → GitHub.command → real
+pinned CLI**, not a separately materialized verification command. Test-only module
+identity substitutions select the genuine upstream repository/workflow/commit/ref;
+a subprocess observer records the real execution without replacing its result.
+The public consumer has no fixture, unsigned or identity-override option. Each
+report includes the actual argument vector with local input paths redacted.
+
+Focused results: **15 contract tests passed**. Actual pinned gh2.105.0
+(binary SHA256 `fa7cff06d4db9eee98e00b10ac93beebfe1822109ac04a6cbbf9d806c21d0073`)
+returned0 for six genuine upstream-fixture positives and1 for five controlled
+negatives: wrong exact workflow identity, wrong adopted ref, replaced artifact,
+self-consistent forged ZIP, and invalid signature input. Every negative is
+followed by a successful genuine positive. Parser errors, missing tools, crashes
+and timeouts cannot satisfy the controls; aggregate inner-error observability
+remains limited as described below. No ProofGate protected signature was issued.
+
+A fresh independent focused recheck reran all15 tests and all11 real CLI controls,
+with no actionable finding. Reviewed three-file code mapping SHA256:
+`1da1f3c48b528aba4c6b6f7a659eb436ea90e5253d8a73bb1959cdd59b501a6f`.
+Its separate report SHA256 is
+`3a79cd920d8920714166168f841bda51f0143bd447b3f4f13f6aab2f555765ab`.
+The repaired exact commit, final CI and retained evidence identities are recorded
+in PR49 and the issue checkpoint; old9209fa4 execution evidence is not relabeled.
+
+Any later owner adoption must bind the **reviewed repaired commit**, not9209fa4.
+All activation prerequisites and boundaries below remain unchanged: owner adoption,
+protected environment/tag and consumer root, plus separately authorized protected
+platform acceptance. No adoption comment, merge, protection change, dispatch,
+inference, runtime installation or historical-mission operation occurred here.
+
 Engineering controls are distinct from activated protected authority. No live
 producer signature was issued, environment/protection changed, or candidate admitted.
 Historical Bend and Lean receipts retain their original provenance.

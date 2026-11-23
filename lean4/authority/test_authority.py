@@ -221,6 +221,20 @@ class AuthorityTests(unittest.TestCase):
         self.assertFalse((self.path/'accepted').exists())
         self.assertFalse(list(self.path.glob('.proofgate-admit-*')))
 
+    def test_production_authentication_argument_contract(self):
+        # Argument-only unit control; real CLI coverage calls the same method in
+        # check_crypto.py. No fixture override is added to the admission command.
+        api = GitHub.__new__(GitHub)
+        with patch.object(api,'command',return_value=[]) as command:
+            api.authenticate(Path('archive'),Path('signature'),adopted())
+        self.assertEqual(command.call_args.args[0], [
+            'attestation','verify','archive','--hostname','github.com','--bundle','signature',
+            '--repo',REPO,'--signer-digest',adopted()['producer_sha'],
+            '--source-digest',adopted()['producer_sha'],'--source-ref',adopted()['producer_ref'],
+            '--cert-identity','https://github.com/'+REPO+'/'+WORKFLOW+'@'+adopted()['producer_ref'],
+            '--cert-oidc-issuer','https://token.actions.githubusercontent.com',
+            '--deny-self-hosted-runners','--predicate-type',PREDICATE,'--format','json'])
+
     def test_pinned_download_handoff_path(self):
         # v5 download-artifact's merge-multiple:true resolves to input path,
         # including when selecting the exact artifact ID rather than its name.
